@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlgoVisualizer: watch algorithms run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1FF; --surface:#FFFFFF; --text:#1B1340; --muted:#5B5280; --line:#1B1340;
+  --pink:#FF3D81; --orange:#FF7A1A; --sun:#FFD23F; --mint:#19D3A2; --sky:#35A0FF; --violet:#A78BFF;
+  --ink:#1B1340;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#150E33; --surface:#231A4D; --text:#F5F1FF; --muted:#B6AEDA; --line:#F5F1FF; }
+}
+:root[data-theme="dark"]{ --bg:#150E33; --surface:#231A4D; --text:#F5F1FF; --muted:#B6AEDA; --line:#F5F1FF; }
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+
+/* nav */
+.nav{max-width:1180px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--display);font-weight:800;font-size:1.35rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-grid;grid-auto-flow:column;gap:3px;align-items:end;height:24px}
+.logo i b{display:block;width:6px;border-radius:2px}
+.nav a.link{font-weight:600;text-decoration:none;padding:8px 14px;border-radius:99px}
+.nav a.link:hover{background:var(--surface)}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:36px 24px 84px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:.98;letter-spacing:-.03em;margin:0 0 22px}
+h1 span{display:inline-block;padding:0 .14em;border-radius:.18em;color:var(--ink)}
+h1 .a{background:var(--sun);transform:rotate(-1.5deg)}
+h1 .b{background:var(--mint);transform:rotate(1.2deg)}
+.sub{font-size:1.2rem;color:var(--muted);max-width:30em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.btn{font:600 1rem var(--body);text-decoration:none;padding:15px 26px;border-radius:99px;border:3px solid var(--line);cursor:pointer;color:var(--ink);box-shadow:5px 5px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--line)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--line)}
+.btn.p{background:var(--pink)} .btn.s{background:var(--surface);color:var(--text)}
+
+/* live demo */
+.stage{background:var(--ink);border:3px solid var(--line);border-radius:28px;padding:22px 22px 18px;box-shadow:10px 10px 0 var(--pink)}
+.bars{height:280px;display:flex;align-items:flex-end;gap:8px}
+.bars div{flex:1;border-radius:8px 8px 3px 3px;background:var(--sky);transition:height .22s,background .15s}
+.bars div.cmp{background:var(--sun)} .bars div.swp{background:var(--pink)} .bars div.ok{background:var(--mint)}
+.cap{display:flex;justify-content:space-between;gap:10px;margin-top:16px;color:#F5F1FF;font-size:.95rem}
+.cap strong{font-family:var(--display);font-size:1.05rem}
+.cap output{color:var(--sun);font-weight:600}
+
+/* cards */
+.cards{max-width:1180px;margin:0 auto;padding:30px 24px 96px}
+.cards h2{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4.4vw,3.2rem);letter-spacing:-.02em;line-height:1.05;margin:0 0 10px}
+.cards p.lead{color:var(--muted);margin:0 0 36px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:24px}
+.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink);padding:24px;border:3px solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--line);transition:transform .14s,box-shadow .14s;position:relative}
+.card:hover{transform:translate(-3px,-4px);box-shadow:10px 11px 0 var(--line)}
+.card:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--line)}
+.card svg{width:76px;height:76px;margin-bottom:4px}
+.card h3{font-family:var(--display);font-weight:800;font-size:1.65rem;line-height:1.1;margin:0}
+.card p{margin:0;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.chips span{background:rgba(255,255,255,.55);border:2px solid var(--ink);border-radius:99px;padding:2px 11px;font-size:.84rem;font-weight:600}
+.tag{position:absolute;top:18px;right:18px;background:var(--ink);color:#fff;border-radius:99px;padding:3px 12px;font-size:.82rem;font-weight:600}
+.tag.live{background:#0B7A5A}
+
+footer{max-width:1180px;margin:0 auto;padding:0 24px 56px;color:var(--muted);font-size:.95rem}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);background:var(--ink);color:#fff;border:3px solid #fff;border-radius:16px;padding:12px 20px;font-weight:600;transition:transform .25s;z-index:20;max-width:92vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:40px;padding-bottom:60px}
+  .bars{height:220px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="AlgoVisualizer home">
+    <i aria-hidden="true"><b style="height:10px;background:var(--pink)"></b><b style="height:24px;background:var(--sun)"></b><b style="height:16px;background:var(--mint)"></b><b style="height:20px;background:var(--sky)"></b></i>
+    AlgoVisualizer
+  </a>
+  <a class="link" href="#algorithms">Browse algorithms</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1>Don’t just read algorithms. <span class="a">Watch</span> them <span class="b">run.</span></h1>
+      <p class="sub">Pick a sorting, searching or graph algorithm, give it your own input, and step through every comparison with the code line and a plain-English explanation beside it.</p>
+      <div class="cta">
+        <a class="btn p" href="#algorithms">Explore algorithms</a>
+        <a class="btn s" href="#sorting" data-go="sorting">Try Bubble Sort</a>
+      </div>
+    </div>
+    <div class="stage" role="img" aria-label="Animated bubble sort on ten bars">
+      <div class="bars" id="bars"></div>
+      <div class="cap"><strong>Bubble sort</strong><span>Comparisons: <output id="cmpN">0</output></span></div>
+    </div>
+  </section>
+
+  <section class="cards" id="algorithms">
+    <h2>What do you want to see today?</h2>
+    <p class="lead">Choose a topic. Each one opens a visualizer with play, pause, step back and your own input.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer>Built as a final-year project. Phase 1 topics are live; the rest are on the way.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Real routes: replace ROUTE_BASE handling with your router (e.g. react-router navigate). */
+var CARDS = [
+  {id:'sorting', t:'Sorting', d:'Watch bars swap places until everything is in order.', c:'var(--pink)', live:1, chips:['Bubble','Merge','Quick'],
+   i:'<rect x="6" y="38" width="10" height="22" rx="3"/><rect x="21" y="22" width="10" height="38" rx="3"/><rect x="36" y="46" width="10" height="14" rx="3"/><rect x="51" y="8" width="10" height="52" rx="3"/>'},
+  {id:'searching', t:'Searching', d:'See how linear and binary search close in on a value.', c:'var(--sun)', live:1, chips:['Linear','Binary'],
+   i:'<circle cx="28" cy="28" r="18" fill="none" stroke="#1B1340" stroke-width="7"/><path d="M42 42 L60 60" stroke="#1B1340" stroke-width="8" stroke-linecap="round"/>'},
+  {id:'graphs', t:'Graphs', d:'Follow BFS, DFS and Dijkstra across nodes and edges.', c:'var(--mint)', live:1, chips:['BFS','DFS','Dijkstra'],
+   i:'<path d="M14 16 L50 12 M14 16 L30 50 M50 12 L30 50 M50 12 L56 46" stroke="#1B1340" stroke-width="4" fill="none"/><circle cx="14" cy="16" r="8"/><circle cx="50" cy="12" r="8"/><circle cx="30" cy="50" r="8"/><circle cx="56" cy="46" r="6"/>'},
+  {id:'recursion', t:'Recursion', d:'Watch the call stack grow, then unwind with the answer.', c:'var(--sky)', live:1, chips:['Factorial','Fibonacci'],
+   i:'<rect x="4" y="4" width="56" height="56" rx="10" opacity=".35"/><rect x="14" y="14" width="36" height="36" rx="8" opacity=".6"/><rect x="24" y="24" width="16" height="16" rx="5"/>'},
+  {id:'trees', t:'Trees', d:'Insert, search and traverse binary search trees.', c:'var(--orange)', live:0, chips:['BST','Traversals'],
+   i:'<path d="M32 12 L16 34 M32 12 L48 34 M16 34 L8 54 M16 34 L24 54 M48 34 L40 54 M48 34 L56 54" stroke="#1B1340" stroke-width="4" fill="none"/><circle cx="32" cy="12" r="8"/><circle cx="16" cy="34" r="7"/><circle cx="48" cy="34" r="7"/><circle cx="8" cy="54" r="5"/><circle cx="24" cy="54" r="5"/><circle cx="40" cy="54" r="5"/><circle cx="56" cy="54" r="5"/>'},
+  {id:'dynamic-programming', t:'Dynamic programming', d:'Fill the table cell by cell and see subproblems reused.', c:'var(--violet)', live:0, chips:['Knapsack','LCS'],
+   i:'<rect x="6" y="6" width="16" height="16" rx="3"/><rect x="24" y="6" width="16" height="16" rx="3" opacity=".5"/><rect x="42" y="6" width="16" height="16" rx="3" opacity=".5"/><rect x="6" y="24" width="16" height="16" rx="3" opacity=".5"/><rect x="24" y="24" width="16" height="16" rx="3"/><rect x="42" y="24" width="16" height="16" rx="3" opacity=".5"/><rect x="6" y="42" width="16" height="16" rx="3" opacity=".5"/><rect x="24" y="42" width="16" height="16" rx="3" opacity=".5"/><rect x="42" y="42" width="16" height="16" rx="3"/>'},
+  {id:'linked-lists', t:'Linked lists', d:'Follow pointers as nodes are added, removed and reversed.', c:'var(--pink)', live:0, chips:['Insert','Reverse'],
+   i:'<rect x="2" y="24" width="16" height="16" rx="4"/><rect x="24" y="24" width="16" height="16" rx="4"/><rect x="46" y="24" width="16" height="16" rx="4"/><path d="M18 32 H24 M40 32 H46" stroke="#1B1340" stroke-width="4"/>'},
+  {id:'stacks-queues', t:'Stacks and queues', d:'Push, pop, enqueue and dequeue, one operation at a time.', c:'var(--mint)', live:0, chips:['Stack','Queue'],
+   i:'<rect x="12" y="8" width="40" height="12" rx="4"/><rect x="12" y="25" width="40" height="12" rx="4" opacity=".6"/><rect x="12" y="42" width="40" height="12" rx="4" opacity=".35"/>'}
+];
+var grid = document.getElementById('grid'), toast = document.getElementById('toast'), tt;
+CARDS.forEach(function(c){
+  var a = document.createElement('a');
+  a.className = 'card'; a.href = '#' + c.id; a.dataset.go = c.id; a.style.background = c.c;
+  a.innerHTML = '<span class="tag' + (c.live ? ' live">Live' : '">Coming soon') + '</span>' +
+    '<svg viewBox="0 0 64 64" fill="#1B1340" aria-hidden="true">' + c.i + '</svg>' +
+    '<h3>' + c.t + '</h3><p>' + c.d + '</p>' +
+    '<div class="chips">' + c.chips.map(function(x){return '<span>' + x + '</span>';}).join('') + '</div>';
+  grid.appendChild(a);
+});
+/* Click: in the real app this is navigate('/visualizer/' + id). Here we show where it would go. */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-go]'); if(!el) return;
+  e.preventDefault();
+  toast.textContent = 'Opens /visualizer/' + el.dataset.go;
+  toast.classList.add('on'); clearTimeout(tt);
+  tt = setTimeout(function(){ toast.classList.remove('on'); }, 2200);
+});
+
+/* Hero demo: looping bubble sort */
+(function(){
+  var box = document.getElementById('bars'), out = document.getElementById('cmpN');
+  var N = 10, arr, i, j, cmp, sorted, phase;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (var k = 0; k < N; k++) box.appendChild(document.createElement('div'));
+  function reset(){
+    arr = []; while (arr.length < N) { var v = 18 + Math.floor(Math.random() * 82); if (arr.indexOf(v) < 0) arr.push(v); }
+    i = 0; j = 0; cmp = 0; sorted = N; phase = 0; draw(-1, -1, '');
+  }
+  function draw(a, b, kind){
+    for (var k = 0; k < N; k++){
+      var d = box.children[k]; d.style.height = arr[k] + '%';
+      d.className = k >= sorted ? 'ok' : (k === a || k === b) ? kind : '';
+    }
+    out.textContent = cmp;
+  }
+  function tick(){
+    if (sorted <= 1) { draw(-1, -1, ''); for (var k = 0; k < N; k++) box.children[k].className = 'ok'; return setTimeout(function(){ reset(); setTimeout(tick, 400); }, 1800); }
+    if (phase === 0) { cmp++; draw(j, j + 1, 'cmp'); phase = 1; return setTimeout(tick, 330); }
+    if (arr[j] > arr[j + 1]) { var t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t; draw(j, j + 1, 'swp'); phase = 2; return setTimeout(tick, 330); }
+    phase = 0; j++;
+    if (j >= sorted - 1) { sorted--; j = 0; }
+    tick();
+  }
+  reset();
+  if (reduce) { arr.sort(function(a, b){ return a - b; }); sorted = 0; draw(-1, -1, ''); } else { setTimeout(tick, 600); }
+})();
+</script>
+</body>
+</html>

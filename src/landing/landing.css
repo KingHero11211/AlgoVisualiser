@@ -1,0 +1,426 @@
+/*
+ * Landing page styling, ported from the reference design.
+ * Everything is scoped under `.landing` so the visualizer keeps its own look.
+ * The palette is not repeated here: it lives on :root in src/styles.css (light)
+ * and in the single [data-theme='dark'] block, so both pages switch together.
+ */
+
+.landing {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.landing *,
+.landing *::before,
+.landing *::after {
+  box-sizing: inherit;
+}
+
+.landing a {
+  color: inherit;
+}
+
+.landing :focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* ---------- nav ---------- */
+
+.landing .nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 24px;
+}
+
+.landing .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.landing .logo i {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: end;
+  gap: 3px;
+  height: 24px;
+}
+
+.landing .logo i b {
+  display: block;
+  width: 6px;
+  border-radius: 2px;
+}
+
+.landing .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing .nav a.link {
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing .nav a.link:hover {
+  background: var(--surface);
+}
+
+/* ---------- hero ---------- */
+
+.landing .hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 48px;
+  align-items: center;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 36px 24px 84px;
+}
+
+.landing h1 {
+  margin: 0 0 22px;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.landing h1 span {
+  display: inline-block;
+  padding: 0 0.14em;
+  border-radius: 0.18em;
+  color: var(--ink);
+}
+
+.landing h1 .a {
+  background: var(--sun);
+  transform: rotate(-1.5deg);
+}
+
+.landing h1 .b {
+  background: var(--mint);
+  transform: rotate(1.2deg);
+}
+
+.landing .sub {
+  max-width: 30em;
+  margin: 0 0 30px;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+.landing .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.landing .btn {
+  padding: 15px 26px;
+  border: 3px solid var(--line);
+  border-radius: 99px;
+  color: var(--ink);
+  font: 600 1rem var(--body);
+  text-decoration: none;
+  box-shadow: 5px 5px 0 var(--line);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.landing .btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--line);
+}
+
+.landing .btn:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.landing .btn.p {
+  background: var(--pink);
+}
+
+.landing .btn.s {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ---------- live demo ---------- */
+
+.landing .stage {
+  padding: 22px 22px 18px;
+  border: 3px solid var(--line);
+  border-radius: 28px;
+  background: var(--ink);
+  box-shadow: 10px 10px 0 var(--pink);
+}
+
+.landing .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 280px;
+}
+
+.landing .bars div {
+  flex: 1;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--sky);
+  transition:
+    height 0.22s,
+    background 0.15s;
+}
+
+.landing .bars div.cmp {
+  background: var(--sun);
+}
+
+.landing .bars div.swp {
+  background: var(--pink);
+}
+
+.landing .bars div.ok {
+  background: var(--mint);
+}
+
+.landing .cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  color: #f5f1ff;
+  font-size: 0.95rem;
+}
+
+.landing .cap strong {
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.landing .cap output {
+  color: var(--sun);
+  font-weight: 600;
+}
+
+/* ---------- cards ---------- */
+
+.landing .cards {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 30px 24px 96px;
+}
+
+.landing .cards h2 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.landing .cards p.lead {
+  max-width: 36em;
+  margin: 0 0 36px;
+  color: var(--muted);
+}
+
+.landing .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 24px;
+}
+
+.landing .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 6px 6px 0 var(--line);
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s;
+}
+
+.landing .card:hover {
+  transform: translate(-3px, -4px);
+  box-shadow: 10px 11px 0 var(--line);
+}
+
+.landing .card:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.landing .card svg {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 4px;
+}
+
+.landing .card h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.landing .card p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.landing .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.landing .chips span {
+  padding: 2px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.landing .tag {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.landing .tag.live {
+  background: #0b7a5a;
+}
+
+.landing footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 56px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- simple pages (coming soon, 404) ---------- */
+
+.landing .simple {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+.landing .eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.landing .simple h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+}
+
+.landing .simple .sub {
+  margin-bottom: 28px;
+}
+
+.landing .simple-subhead {
+  margin: 44px 0 14px;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.landing .chip-link {
+  display: inline-block;
+  padding: 4px 14px;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing .chip-link:hover {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* ---------- responsive ---------- */
+
+/* The nav needs a second line once the theme switch joins the logo and link. */
+@media (max-width: 520px) {
+  .landing .nav {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .landing .nav-actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .landing .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-bottom: 60px;
+  }
+
+  .landing .bars {
+    height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    transition: none !important;
+  }
+}

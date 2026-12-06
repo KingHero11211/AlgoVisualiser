@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f1ff" />
+    <title>AlgoVisualizer: watch algorithms run</title>
+    <script>
+      /*
+       * Set the theme before first paint: a reload never flashes the other one, and
+       * the CSS only needs one dark block (no prefers-color-scheme duplicate).
+       * Keep the storage key in sync with src/theme.ts.
+       */
+      try {
+        var savedTheme = localStorage.getItem('algoviz-theme');
+        if (savedTheme !== 'light' && savedTheme !== 'dark') {
+          savedTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = savedTheme;
+        /* Keep the storage key in sync with src/motion.ts. */
+        var savedMotion = localStorage.getItem('algoviz-motion');
+        if (savedMotion !== 'on' && savedMotion !== 'off') {
+          savedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+        }
+        document.documentElement.dataset.motion = savedMotion;
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute('content', savedTheme === 'dark' ? '#150e33' : '#f5f1ff');
+      } catch (error) {
+        /* Storage can be blocked; set the system theme anyway. */
+        var fallbackTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = fallbackTheme;
+        var fallbackColor = document.querySelector('meta[name="theme-color"]');
+        if (fallbackColor) fallbackColor.setAttribute('content', fallbackTheme === 'dark' ? '#150e33' : '#f5f1ff');
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
