@@ -2,8 +2,10 @@
  * Tokenizer for the C++ subset the code lab can trace.
  *
  * Every token keeps its 1-based source line because the tracer reports one step
- * per executed line. Preprocessor lines are skipped (nothing is compiled), and
- * comments hand their newlines back to the line counter so numbers stay right.
+ * per executed line. Object-like `#define NAME value` constants are recorded and
+ * expanded where the name is used; every other preprocessor line is skipped
+ * (nothing is compiled). Comments hand their newlines back to the line counter,
+ * so line numbers stay right.
  */
 
 import { CppSyntaxError } from './errors';
@@ -94,7 +96,7 @@ const ESCAPES: Record<string, string> = {
   '?': '?',
 };
 
-export function tokenize(source: string): Token[] {
+export function tokenize(source: string, macros = new Map<string, Token[]>()): Token[] {
   const tokens: Token[] = [];
   const length = source.length;
   let index = 0;
@@ -107,6 +109,25 @@ export function tokenize(source: string): Token[] {
   const atLineStart = (position: number): boolean => {
     const start = source.lastIndexOf('\n', position - 1) + 1;
     return source.slice(start, position).trim() === '';
+  };
+
+  /**
+   * Records `#define NAME value`; includes and the other directives are skipped,
+   * since nothing is compiled. The body is tokenized with the macros known so
+   * far, so a constant may be written in terms of an earlier one.
+   */
+  const defineConstant = (directive: string): void => {
+    const match = /^\s*define\s+([A-Za-z_]\w*)([\s\S]*)$/.exec(directive);
+    if (!match) return;
+    const [, name, rest] = match;
+    if (rest.startsWith('(')) {
+      throw new CppSyntaxError('function-like macros are not supported in the code lab yet', line);
+    }
+    const body = rest.trim();
+    if (!body) {
+      throw new CppSyntaxError(`'${name}' has no value: the lab only supports object-like #define constants`, line);
+    }
+    macros.set(name, tokenize(body, macros).filter((token) => token.kind !== 'eof'));
   };
 
   const readEscape = (): string => {
@@ -166,15 +187,18 @@ export function tokenize(source: string): Token[] {
       continue;
     }
     if (ch === '#' && atLineStart(index)) {
-      // Preprocessor directive: skipped, the interpreter links nothing.
+      index += 1;
+      let directive = '';
       while (index < length && source[index] !== '\n') {
         if (source[index] === '\\' && source[index + 1] === '\n') {
           index += 2;
           line += 1;
           continue;
         }
+        directive += source[index];
         index += 1;
       }
+      defineConstant(directive);
       continue;
     }
     if (ch === '"' || ch === "'") {
@@ -232,7 +256,14 @@ export function tokenize(source: string): Token[] {
     if (isIdentStart(ch)) {
       const start = index;
       while (index < length && isIdentChar(source[index])) index += 1;
-      push('id', source.slice(start, index));
+      const text = source.slice(start, index);
+      const expansion = macros.get(text);
+      if (expansion) {
+        // A macro expands on the line that uses it, one level deep.
+        for (const token of expansion) tokens.push({ ...token, line });
+        continue;
+      }
+      push('id', text);
       continue;
     }
     const operator = OPERATORS.find((candidate) => source.startsWith(candidate, index));

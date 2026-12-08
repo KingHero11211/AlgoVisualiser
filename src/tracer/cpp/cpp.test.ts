@@ -305,6 +305,41 @@ int main() {
     expect(finalStep(result).variables.word).toBe('"Codf"');
   });
 
+  it('expands object-like #define constants where they are used', () => {
+    const result = runCppTrace(`#include <iostream>
+#define N 5
+#define MOD 1000000007
+#define HALF (N / 2)
+using namespace std;
+
+int main() {
+    int total = 0;
+    for (int i = 1; i <= N; i++) {
+        total = (total + i) % MOD;
+    }
+    int values[N];
+    for (int i = 0; i < N; i++) {
+        values[i] = i * HALF;
+    }
+    cout << total << " " << values[N - 1] << endl;
+    return 0;
+}
+`);
+
+    expect(result.error).toBeUndefined();
+    expect(output(result)).toBe('15 8\n');
+    // The loop bound and the array size come from the macro, not from a name.
+    expect(finalStep(result).variables.total).toBe('15');
+  });
+
+  it('names function-like macros as unsupported', () => {
+    const result = runCppTrace('#define SQ(x) ((x) * (x))\nint main() { return SQ(2); }\n');
+
+    expect(result.steps).toHaveLength(0);
+    expect(result.error).toContain('function-like macros are not supported');
+    expect(result.errorLine).toBe(1);
+  });
+
   it('reports syntax errors with their line', () => {
     const result = runCppTrace('int main() {\n    int x = ;\n}\n');
 
