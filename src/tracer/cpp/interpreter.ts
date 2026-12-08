@@ -174,7 +174,7 @@ export function runCppTrace(code: string): CppTraceResult {
     if (error instanceof CppSyntaxError) {
       return {
         steps: [],
-        error: `Syntax error on line ${error.line}: ${error.message}`,
+        error: `Syntax error: ${error.message}`,
         errorLine: error.line,
         limitReached: false,
         runMs: performance.now() - started,

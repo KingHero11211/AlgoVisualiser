@@ -426,7 +426,7 @@ int main() {
     const result = runCppTrace('int main() {\n    int x = ;\n}\n');
 
     expect(result.steps).toHaveLength(0);
-    expect(result.error).toContain('Syntax error on line 2');
+    expect(result.error).toContain('Syntax error:');
     expect(result.errorLine).toBe(2);
   });
 

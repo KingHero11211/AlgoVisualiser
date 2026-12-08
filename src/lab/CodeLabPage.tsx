@@ -124,6 +124,31 @@ int main() {
 `,
   },
   {
+    id: 'sort',
+    label: 'std::sort',
+    blurb: 'sort and reverse',
+    code: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {5, 2, 4, 1};
+    sort(nums.begin(), nums.end());
+    for (int value : nums) {
+        cout << value << " ";
+    }
+    cout << endl;
+    reverse(nums.begin(), nums.end());
+    for (int value : nums) {
+        cout << value << " ";
+    }
+    cout << endl;
+    return 0;
+}
+`,
+  },
+  {
     id: 'search',
     label: 'Binary search',
     blurb: 'A while loop',
@@ -194,6 +219,7 @@ export default function CodeLabPage() {
   const [code, setCode] = useState(PY_EXAMPLES[0].code);
   const [steps, setSteps] = useState<TraceStep[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [errorLine, setErrorLine] = useState<number | null>(null);
   const [limitReached, setLimitReached] = useState(false);
   const [hasRun, setHasRun] = useState(false);
   const [running, setRunning] = useState(false);
@@ -248,6 +274,7 @@ export default function CodeLabPage() {
     if (language === 'python' && pyStatus === 'failed') return;
     setRunning(true);
     setError(null);
+    setErrorLine(null);
     setLimitReached(false);
     setRunMs(null);
     setSteps([]);
@@ -257,6 +284,7 @@ export default function CodeLabPage() {
         const result = runCppTrace(code);
         setSteps(result.steps);
         setError(result.error ?? null);
+        setErrorLine(result.errorLine);
         setLimitReached(result.limitReached);
         setRunMs(result.runMs);
       } catch (cause) {
@@ -271,6 +299,7 @@ export default function CodeLabPage() {
     const nextSteps = normalizeTrace(trace.events, code.split('\n'));
     setSteps(nextSteps);
     setError(trace.error ?? null);
+    setErrorLine(null);
     setLimitReached(trace.limitReached);
     setRunMs(trace.timings.runMs);
     setHasRun(true);
@@ -282,6 +311,7 @@ export default function CodeLabPage() {
     setCode(example.code);
     setSteps([]);
     setError(null);
+    setErrorLine(null);
     setLimitReached(false);
     setRunMs(null);
     setHasRun(false);
@@ -432,7 +462,7 @@ export default function CodeLabPage() {
           </div>
           <p className="lab-status">
             {language === 'cpp'
-              ? 'Ctrl+Enter runs the code. C++ runs in a small interpreter built into this page, so there is no compiler to download. It understands int, double, char, bool, string, arrays, vector, functions, if/else, for/while, cout and printf.'
+              ? 'Ctrl+Enter runs the code. C++ runs in a small interpreter built into this page, so there is no compiler to download. It understands int, double, char, bool, string, arrays, vector, functions, if/else, for/while, cout, printf, and sort/reverse with v.begin() and v.end().'
               : 'Ctrl+Enter runs the code. Python runs in a Web Worker, so the page stays responsive even while a program is busy.'}
           </p>
         </section>
@@ -444,7 +474,7 @@ export default function CodeLabPage() {
         )}
         {error && (
           <p className="lab-error" role="alert">
-            {error}
+            {errorLine === null ? error : `Line ${errorLine}: ${error}`}
           </p>
         )}
         {limitReached && (
