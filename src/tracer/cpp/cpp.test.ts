@@ -332,6 +332,88 @@ int main() {
     expect(finalStep(result).variables.total).toBe('15');
   });
 
+  it('sorts and reverses a vector through its iterators', () => {
+    const result = runCppTrace(`#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {5, 2, 4, 1};
+    sort(nums.begin(), nums.end());
+    cout << nums[0] << " " << nums[3] << endl;
+    reverse(nums.begin(), nums.end());
+    for (int value : nums) {
+        cout << value << " ";
+    }
+    cout << endl;
+    return 0;
+}
+`);
+
+    expect(result.error).toBeUndefined();
+    expect(output(result)).toBe('1 5\n5 4 2 1 \n');
+    expect(finalStep(result).variables.nums).toBe('{5, 4, 2, 1}');
+    // The sorted state shows up in the trace, not just in the final output.
+    expect(result.steps.some((step) => step.variables.nums === '{1, 2, 4, 5}')).toBe(true);
+  });
+
+  it('sorts strings in place, as std::sort does', () => {
+    const result = runCppTrace(`#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<string> names = {"pear", "apple", "fig"};
+    sort(names.begin(), names.end());
+    cout << names[0] << " " << names[2] << endl;
+    return 0;
+}
+`);
+
+    expect(result.error).toBeUndefined();
+    expect(output(result)).toBe('apple pear\n');
+  });
+
+  it('explains the iterator forms it cannot run yet', () => {
+    const arithmetic = runCppTrace(`#include <vector>
+#include <algorithm>
+using namespace std;
+int main() {
+    vector<int> nums = {3, 1, 2};
+    reverse(nums.begin(), nums.begin() + 1);
+    return 0;
+}
+`);
+    expect(arithmetic.error).toContain('iterator arithmetic');
+
+    const notIterators = runCppTrace(`#include <vector>
+#include <algorithm>
+using namespace std;
+int main() {
+    vector<int> nums = {3, 1, 2};
+    sort(nums.size(), 0);
+    return 0;
+}
+`);
+    expect(notIterators.error).toContain('needs iterators');
+
+    // A third argument is rejected before it is evaluated, so the message names the form to use.
+    const comparator = runCppTrace(`#include <vector>
+#include <algorithm>
+using namespace std;
+bool cmp(int a, int b) { return a < b; }
+int main() {
+    vector<int> nums = {3, 1, 2};
+    sort(nums.begin(), nums.end(), cmp);
+    return 0;
+}
+`);
+    expect(comparator.error).toContain('needs two iterators');
+  });
+
   it('names function-like macros as unsupported', () => {
     const result = runCppTrace('#define SQ(x) ((x) * (x))\nint main() { return SQ(2); }\n');
 

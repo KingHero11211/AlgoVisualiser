@@ -28,6 +28,8 @@ export type Val =
   | { t: 'char'; v: string }
   | { t: 'string'; v: string }
   | { t: 'seq'; items: Val[]; vector: boolean }
+  /** `v.begin()` / `v.end()` of a vector, enough for sort and reverse. */
+  | { t: 'iter'; seq: Val & { t: 'seq' }; atEnd: boolean; label: string }
   | { t: 'void' }
   | { t: 'null' }
   | { t: 'cout' }
@@ -89,6 +91,8 @@ export function formatValue(value: Val): string {
       if (value.items.length > MAX_ITEMS) shown.push('...');
       return `{${shown.join(', ')}}`;
     }
+    case 'iter':
+      return `${value.label}.${value.atEnd ? 'end' : 'begin'}()`;
     case 'null':
       return 'nullptr';
     case 'void':
@@ -640,6 +644,8 @@ class Interpreter {
       return VOID;
     }
 
+    if (name === 'sort' || name === 'reverse') return this.rangeAlgorithm(name, expr, frame);
+
     const args = expr.args.map((arg) => this.evalExpr(arg, frame));
 
     if (name === 'printf') {
@@ -724,6 +730,33 @@ class Interpreter {
     return returned;
   }
 
+  /** `sort(v.begin(), v.end())` and `reverse(v.begin(), v.end())`. */
+  private rangeAlgorithm(
+    name: 'sort' | 'reverse',
+    expr: Extract<Expr, { k: 'call' }>,
+    frame: Frame,
+  ): Val {
+    const line = expr.line;
+    if (expr.args.length !== 2) {
+      throw new CppRuntimeError(`${name} needs two iterators, like ${name}(v.begin(), v.end())`, line);
+    }
+    const from = this.evalExpr(expr.args[0], frame);
+    const to = this.evalExpr(expr.args[1], frame);
+    if (from.t !== 'iter' || to.t !== 'iter') {
+      throw new CppRuntimeError(`${name} needs iterators: write ${name}(v.begin(), v.end())`, line);
+    }
+    if (from.seq !== to.seq) {
+      throw new CppRuntimeError(`the two iterators given to ${name} belong to different vectors`, line);
+    }
+    if (from.atEnd || !to.atEnd) {
+      throw new CppRuntimeError(`only a whole vector is supported: write ${name}(v.begin(), v.end())`, line);
+    }
+
+    if (name === 'reverse') from.seq.items.reverse();
+    else from.seq.items.sort((left, right) => compareForSort(left, right, line));
+    return VOID;
+  }
+
   private evalMethod(expr: Extract<Expr, { k: 'method' }>, frame: Frame): Val {
     const object = this.evalExpr(expr.object, frame);
     const args = expr.args.map((arg) => this.evalExpr(arg, frame));
@@ -762,6 +795,15 @@ class Interpreter {
             throw new CppRuntimeError(`at(${index}) is out of range (size ${items.length})`, line);
           }
           return copyVal(items[index]);
+        }
+        case 'begin':
+        case 'end': {
+          if (!object.vector) {
+            throw new CppRuntimeError(`'${expr.name}' needs a vector: a C array has no iterators`, line);
+          }
+          if (args.length) throw new CppRuntimeError(`${expr.name}() takes no arguments`, line);
+          const label = expr.object.k === 'name' ? expr.object.name : 'vector';
+          return { t: 'iter', seq: object, atEnd: expr.name === 'end', label };
         }
         case 'resize': {
           const size = this.intOf(requireArg(args, 0, 'resize', line), line);
@@ -862,6 +904,12 @@ class Interpreter {
     }
     if (left.t === 'endl' || right.t === 'endl') {
       throw new CppRuntimeError('endl can only be sent to cout', line);
+    }
+    if (left.t === 'iter' || right.t === 'iter') {
+      throw new CppRuntimeError(
+        'iterator arithmetic is not supported: give sort and reverse v.begin() and v.end()',
+        line,
+      );
     }
 
     if (op === '<<' || op === '>>') {
@@ -1186,6 +1234,19 @@ function printfFormat(format: string, args: Val[]): string {
   }
 
   return out;
+}
+
+/** Sort order for numbers, characters and booleans; strings compare as text. */
+function compareForSort(left: Val, right: Val, line: number): number {
+  if (left.t === 'string' && right.t === 'string') {
+    return left.v < right.v ? -1 : left.v > right.v ? 1 : 0;
+  }
+  const first = numberOfRaw(left);
+  const second = numberOfRaw(right);
+  if (Number.isNaN(first) || Number.isNaN(second)) {
+    throw new CppRuntimeError('sort can only order numbers, characters and strings', line);
+  }
+  return first - second;
 }
 
 function numberOfRaw(value: Val): number {
