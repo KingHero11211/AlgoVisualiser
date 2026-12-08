@@ -1,0 +1,222 @@
+/*
+ * Code lab styling.
+ *
+ * Builds on the shared tokens and the visualizer shell: the editor is one more
+ * chunky bordered card, the run button matches the trace controls, and the
+ * variables/call stack panels reuse the stage and inspector language.
+ */
+
+/* ---------- editor ---------- */
+
+.lab-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--line);
+}
+
+.lab-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lab-editor-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lab-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.run-button {
+  margin-left: auto;
+  padding: 8px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--pink);
+  color: #1b1340;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--line);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.run-button:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.run-button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.run-button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.lab-code-box {
+  display: flex;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.lab-gutter {
+  flex: none;
+  min-width: 2.6em;
+  padding: 8px 6px 8px 9px;
+  border-right: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: right;
+  white-space: pre;
+  overflow: hidden;
+  user-select: none;
+}
+
+.lab-code {
+  flex: 1;
+  min-width: 0;
+  min-height: 210px;
+  padding: 8px 11px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+/* ---------- status messages ---------- */
+
+.lab-error,
+.lab-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  color: #1b1340;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.lab-error {
+  background: var(--pink);
+}
+
+.lab-notice {
+  background: var(--sun);
+}
+
+/* ---------- stage ---------- */
+
+.lab-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  align-self: stretch;
+}
+
+.lab-section h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- counters ---------- */
+
+.lab-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* ---------- output (inside the ink inspector) ---------- */
+
+.lab-output {
+  margin-top: 18px;
+}
+
+.lab-output pre {
+  margin: 0;
+  padding: 13px;
+  border: 2px solid rgba(245, 241, 255, 0.28);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- language switch ---------- */
+
+.lang-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.lang-option {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-option.is-selected {
+  background: var(--line);
+  color: var(--surface);
+}
+
+.lang-option:focus-visible {
+  outline: 2px solid var(--pink-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .lab-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

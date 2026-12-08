@@ -1,13 +1,13 @@
-import type { Player } from '../player/usePlayer';
+import type { PlaybackStep, Player } from '../player/usePlayer';
 
-interface ControlsProps {
-  player: Player;
+interface ControlsProps<T extends PlaybackStep> {
+  player: Player<T>;
   disabled: boolean;
 }
 
 const SPEEDS = [1, 2, 4, 8];
 
-export function Controls({ player, disabled }: ControlsProps) {
+export function Controls<T extends PlaybackStep>({ player, disabled }: ControlsProps<T>) {
   const { index, total, playing, speed } = player;
   const lastIndex = Math.max(total - 1, 0);
 

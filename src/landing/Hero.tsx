@@ -21,6 +21,9 @@ export function Hero() {
           <Link className="btn s" to="/visualizer/sorting">
             Try Bubble Sort
           </Link>
+          <Link className="btn s" to="/code">
+            Write your own code
+          </Link>
         </div>
       </div>
       <HeroBars />

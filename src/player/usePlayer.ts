@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Step } from '../core/types';
 
-export interface Player {
+/** The minimum a trace needs to be replayable; `Step` and Python trace steps both fit. */
+export interface PlaybackStep {
+  id: number;
+  line: number;
+  message: string;
+}
+
+export interface Player<T extends PlaybackStep = Step> {
   index: number;
   total: number;
-  current: Step | undefined;
+  current: T | undefined;
   playing: boolean;
   speed: number;
   toggle: () => void;
@@ -16,7 +23,7 @@ export interface Player {
 }
 
 /** Replays a precomputed trace. It never runs an algorithm itself. */
-export function usePlayer(steps: Step[]): Player {
+export function usePlayer<T extends PlaybackStep>(steps: readonly T[]): Player<T> {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);

@@ -7,6 +7,10 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
   },
+  worker: {
+    // The tracer worker is a module worker that imports Pyodide from the CDN.
+    format: 'es',
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

@@ -17,6 +17,8 @@
   --on-ink: #f5f1ff;
   --on-ink-muted: #b9aee6;
   --pink: #ff3d81;
+  /* Pink for text: the brand pink is too light to read on pale surfaces. */
+  --pink-text: #c9185f;
   --orange: #ff7a1a;
   --sun: #ffd23f;
   --mint: #19d3a2;
@@ -39,6 +41,7 @@
   --ink: #0e0924;
   --on-ink: #f5f1ff;
   --on-ink-muted: #9c90cc;
+  --pink-text: #ff86ab;
   --muted-bar: rgba(53, 160, 255, 0.38);
   --graph-line: #5d4f96;
   color-scheme: dark;
@@ -755,7 +758,7 @@ select {
 }
 
 .frame-name {
-  color: var(--pink);
+  color: var(--pink-text);
   font-weight: 700;
 }
 
@@ -765,6 +768,11 @@ select {
 
 .frame-args {
   color: var(--muted);
+}
+
+.call-frame.is-active .frame-args {
+  color: #1b1340;
+  opacity: 0.72;
 }
 
 .call-frame.is-active .frame-args {
@@ -1036,6 +1044,86 @@ select {
 .sequence-items li.is-done {
   background: var(--mint);
   color: #1b1340;
+}
+
+/* ---------- variables (Python code lab) ---------- */
+
+.variables-view {
+  width: 100%;
+}
+
+.variable-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  transition: background-color 120ms ease;
+}
+
+.variable.is-changed {
+  background: var(--sun);
+  /* Sun is a light swatch in both themes, so the chip needs ink text. */
+  color: #1b1340;
+  box-shadow: 3px 3px 0 var(--line);
+}
+
+.variable-name {
+  color: var(--pink-text);
+  font-weight: 700;
+}
+
+.variable.is-changed .variable-name {
+  color: #1b1340;
+}
+
+.variable-value {
+  overflow-wrap: anywhere;
+}
+
+/* Entry to the code lab, pinned to the bottom of the sidebar. */
+.lab-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: auto;
+  padding: 11px 14px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--mint);
+  box-shadow: 3px 3px 0 var(--line);
+  color: #1b1340;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.lab-cta:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.lab-cta-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(27, 19, 64, 0.72);
 }
 
 /* ---------- counters ---------- */

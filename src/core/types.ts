@@ -144,6 +144,13 @@ export interface SequenceSnapshot {
   caption?: string;
 }
 
+/** Locals of the frame a traced Python program is currently executing. */
+export interface VariablesSnapshot {
+  kind: 'variables';
+  rows: { name: string; value: string; changed?: boolean }[];
+  caption?: string;
+}
+
 export type DataSnapshot =
   | ArraySnapshot
   | GraphSnapshot
@@ -151,7 +158,8 @@ export type DataSnapshot =
   | CallStackSnapshot
   | TableSnapshot
   | ListSnapshot
-  | SequenceSnapshot;
+  | SequenceSnapshot
+  | VariablesSnapshot;
 
 export interface Counters {
   steps?: number;

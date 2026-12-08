@@ -201,6 +201,10 @@ export function VisualizerPage({ category }: VisualizerPageProps) {
           </Link>
         </div>
         <AlgorithmPicker selectedId={meta.id} onSelect={selectAlgorithm} />
+        <Link className="lab-cta" to="/code">
+          <span>Your own code</span>
+          <span className="lab-cta-sub">Trace a Python program line by line</span>
+        </Link>
       </aside>
 
       <main className="workspace">

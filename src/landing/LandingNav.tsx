@@ -21,6 +21,9 @@ export function LandingNav({ withBrowse = false }: { withBrowse?: boolean }) {
             Browse algorithms
           </a>
         )}
+        <Link className="link" to="/code">
+          Your code
+        </Link>
         <ThemeToggle />
       </div>
     </header>
