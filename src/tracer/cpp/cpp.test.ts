@@ -358,6 +358,43 @@ int main() {
     expect(result.steps.some((step) => step.variables.nums === '{1, 2, 4, 5}')).toBe(true);
   });
 
+  it('shows the result of an in-place call on its own line', () => {
+    const result = runCppTrace(`#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> nums = {5, 2, 4, 1};
+    sort(nums.begin(), nums.end());
+    nums.push_back(9);
+    int a = 4;
+    int b = 7;
+    swap(a, b);
+    return 0;
+}
+`);
+
+    expect(result.error).toBeUndefined();
+
+    const doneAt = (line: number) =>
+      result.steps.find((step) => step.type === 'line' && step.message.startsWith(`Line ${line} done:`));
+
+    const sorted = doneAt(8);
+    expect(sorted?.variables.nums).toBe('{1, 2, 4, 5}');
+    // The result step comes right after the step for the same line, which still shows the old state.
+    const beforeSort = result.steps[sorted!.id - 1];
+    expect(beforeSort?.message).toBe('Line 8: sort(nums.begin(), nums.end());');
+    expect(beforeSort?.variables.nums).toBe('{5, 2, 4, 1}');
+
+    expect(doneAt(9)?.variables.nums).toBe('{1, 2, 4, 5, 9}');
+    expect(doneAt(12)?.variables.a).toBe('7');
+    expect(doneAt(12)?.variables.b).toBe('4');
+
+    // Lines without an in-place call get no extra step.
+    expect(result.steps.filter((step) => step.line === 10)).toHaveLength(1);
+  });
+
   it('sorts strings in place, as std::sort does', () => {
     const result = runCppTrace(`#include <iostream>
 #include <vector>

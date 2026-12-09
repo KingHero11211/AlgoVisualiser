@@ -194,6 +194,7 @@ class Interpreter {
   private output = '';
   private ops = 0;
   private limitReached = false;
+  private mutations = 0;
   private previous: Record<string, string> | null = null;
 
   constructor(
@@ -283,9 +284,19 @@ class Interpreter {
     });
   }
 
+  private sourceText(line: number): string {
+    return (this.source[line - 1] ?? '').trim();
+  }
+
   private lineMessage(line: number): string {
-    const text = (this.source[line - 1] ?? '').trim();
+    const text = this.sourceText(line);
     return text ? `Line ${line}: ${text}` : `Line ${line}`;
+  }
+
+  /** A second step after an in-place call, so the result shows on the same line. */
+  private emitResult(line: number): void {
+    const text = this.sourceText(line);
+    this.emit('line', line, text ? `Line ${line} done: ${text}` : `Line ${line} done`);
   }
 
   private tick(line: number): void {
@@ -330,9 +341,12 @@ class Interpreter {
     this.emit('line', stmt.line, this.lineMessage(stmt.line));
 
     switch (stmt.k) {
-      case 'expr':
+      case 'expr': {
+        const before = this.mutations;
         this.evalExpr(stmt.expr, frame);
+        if (this.mutations !== before) this.emitResult(stmt.line);
         return;
+      }
       case 'decl':
         this.execDecl(stmt.type, stmt.items, frame);
         return;
@@ -641,6 +655,7 @@ class Interpreter {
       const b = this.readLValue(second);
       this.writeLValue(first, b);
       this.writeLValue(second, a);
+      this.mutations += 1;
       return VOID;
     }
 
@@ -754,6 +769,7 @@ class Interpreter {
 
     if (name === 'reverse') from.seq.items.reverse();
     else from.seq.items.sort((left, right) => compareForSort(left, right, line));
+    this.mutations += 1;
     return VOID;
   }
 
@@ -775,13 +791,16 @@ class Interpreter {
           return { t: 'bool', v: items.length === 0 };
         case 'push_back':
           items.push(copyVal(requireArg(args, 0, 'push_back', line)));
+          this.mutations += 1;
           return VOID;
         case 'pop_back':
           if (!items.length) throw new CppRuntimeError('pop_back() on an empty vector', line);
           items.pop();
+          this.mutations += 1;
           return VOID;
         case 'clear':
           items.length = 0;
+          this.mutations += 1;
           return VOID;
         case 'front':
           if (!items.length) throw new CppRuntimeError('front() on an empty vector', line);
@@ -811,6 +830,7 @@ class Interpreter {
           const fill = args.length > 1 ? args[1] : this.defaultValue({ base: 'int' });
           while (items.length < size) items.push(copyVal(fill));
           items.length = size;
+          this.mutations += 1;
           return VOID;
         }
         default:
@@ -846,9 +866,11 @@ class Interpreter {
         }
         case 'push_back':
           object.v += coutText(requireArg(args, 0, 'push_back', line));
+          this.mutations += 1;
           return VOID;
         case 'append':
           object.v += coutText(requireArg(args, 0, 'append', line));
+          this.mutations += 1;
           return VOID;
         default:
           throw new CppRuntimeError(`string has no '${expr.name}' method in the code lab`, line);
