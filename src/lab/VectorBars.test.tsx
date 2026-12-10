@@ -41,6 +41,45 @@ describe('VectorBars', () => {
     expect(container.textContent).toContain('Empty.');
   });
 
+  it('does not draw bars for a tuple, set or frozenset', () => {
+    const { container } = render(
+      <VectorBars
+        variables={{ point: '(5, 2, 4, 1)', tags: 'set({5, 2, 4, 1})', frozen: 'frozenset({5, 2, 4, 1})' }}
+        previous={null}
+      />,
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('draws the numbers of a list that holds a tuple or a set', () => {
+    const { container } = render(
+      <VectorBars variables={{ nums: '[1, (2, 3), 5]', mixed: '[1, set({2, 3}), 5]' }} previous={null} />,
+    );
+
+    expect(barValues(container)).toEqual(['1', '5', '1', '5']);
+    expect(Array.from(container.querySelectorAll('.vector-bar-index')).map((node) => node.textContent)).toEqual([
+      '0',
+      '2',
+      '0',
+      '2',
+    ]);
+  });
+
+  it('draws a bar for a number in exponent form', () => {
+    const { container } = render(<VectorBars variables={{ nums: '[1e+20, 1.5e-7, 5]' }} previous={null} />);
+
+    expect(barValues(container)).toEqual(['100000000000000000000', '1.5e-7', '5']);
+  });
+
+  it('compares a bar with the same index in the previous step', () => {
+    const { container } = render(
+      <VectorBars variables={{ nums: '[7, (2, 3), 5]' }} previous={{ nums: '[1, (2, 3), 5]' }} />,
+    );
+
+    expect(container.querySelectorAll('.vector-bar.is-moved')).toHaveLength(1);
+  });
+
   it('draws nothing when there is no list or vector', () => {
     const { container } = render(<VectorBars variables={{ name: '"ada"', count: '3' }} previous={null} />);
 

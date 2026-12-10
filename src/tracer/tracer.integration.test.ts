@@ -70,6 +70,31 @@ describe('tracer.py in a real interpreter', () => {
     expect(steps[steps.length - 1].variables.a).toBe('[9, 1, 2, 5]');
   }, 60_000);
 
+  it('shows a tuple as (1, 2) and a list as [1, 2]', () => {
+    const { payload, steps } = run('t = (1, 2)\nnums = [1, 2]\n');
+
+    expect(payload.error).toBeNull();
+    const last = steps[steps.length - 1].variables;
+    expect(last.t).toBe('(1, 2)');
+    expect(last.nums).toBe('[1, 2]');
+  }, 60_000);
+
+  it('shows a set as set({1}) and a frozenset as frozenset({3})', () => {
+    const { payload, steps } = run('s = {1}\nf = frozenset([3])\n');
+
+    expect(payload.error).toBeNull();
+    const last = steps[steps.length - 1].variables;
+    expect(last.s).toBe('set({1})');
+    expect(last.f).toBe('frozenset({3})');
+  }, 60_000);
+
+  it('keeps the numbers of a list that holds a tuple', () => {
+    const { payload, steps } = run('nums = [1, (2, 3), 5]\n');
+
+    expect(payload.error).toBeNull();
+    expect(steps[steps.length - 1].variables.nums).toBe('[1, (2, 3), 5]');
+  }, 60_000);
+
   it('reports a runtime exception with type and line', () => {
     const { payload, steps } = run('x = 1 / 0\n');
 

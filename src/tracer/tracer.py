@@ -69,6 +69,12 @@ def _safe(value, depth=0, seen=None):
                     name = key if isinstance(key, str) else _clip(repr(key))
                     out[name] = _safe(item, depth + 1, seen)
                 return out
+            if isinstance(value, (tuple, frozenset)):
+                # Not a list: keep the repr so the page does not draw bars for it.
+                return {'__repr__': _repr(value)}
+            if isinstance(value, set):
+                # `{1, 2, 3}` looks like a C++ vector, so name the type in the text.
+                return {'__repr__': 'set(%s)' % _repr(value)}
             items = []
             for index, item in enumerate(value):
                 if index >= MAX_ITEMS:

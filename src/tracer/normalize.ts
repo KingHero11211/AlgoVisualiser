@@ -28,7 +28,7 @@ export function displayValue(value: RawValue | undefined): string {
   );
 }
 
-/** tracer.py tags values it can only describe with `repr()` (objects, bytes, ...). */
+/** tracer.py tags values it can only describe with `repr()` (objects, tuples, sets, bytes, ...). */
 function isRepr(value: object): value is { __repr__: string } {
   const keys = Object.keys(value);
   return keys.length === 1 && keys[0] === '__repr__' && typeof (value as { __repr__?: unknown }).__repr__ === 'string';
