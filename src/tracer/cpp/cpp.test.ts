@@ -395,6 +395,75 @@ int main() {
     expect(result.steps.filter((step) => step.line === 10)).toHaveLength(1);
   });
 
+  it('reads values for cin from the input box', () => {
+    const result = runCppTrace(
+      `#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    double score;
+    char grade;
+    string name;
+    int nums[2];
+    cin >> n >> score >> grade >> name;
+    cin >> nums[0] >> nums[1];
+    cout << n << " " << score << " " << grade << " " << name << " " << nums[0] + nums[1] << endl;
+    return 0;
+}
+`,
+      '7 2.5 A ada\n3 4\n',
+    );
+
+    expect(result.error).toBeUndefined();
+    expect(output(result)).toBe('7 2.5 A ada 7\n');
+    // The value read on a line shows up in the trace right after that line.
+    expect(result.steps.some((step) => step.variables.n === '7')).toBe(true);
+  });
+
+  it('names the input forms it cannot run yet', () => {
+    const getline = runCppTrace(`#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+    string line;
+    getline(cin, line);
+    return 0;
+}
+`);
+    expect(getline.error).toContain('getline is not supported');
+
+    const condition = runCppTrace(`#include <iostream>
+using namespace std;
+int main() {
+    int n;
+    while (cin >> n) {
+        cout << n << endl;
+    }
+    return 0;
+}
+`, '5');
+    expect(condition.error).toContain('reading input in a condition is not supported');
+  });
+
+  it('asks for more input when cin runs out of values', () => {
+    const result = runCppTrace(`#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    return 0;
+}
+`);
+
+    expect(result.error).toContain('needs more input');
+    expect(result.error).toContain('Input box');
+    expect(result.errorLine).toBe(6);
+    // The line number is shown once, by the page.
+    expect(result.error).not.toContain('(line');
+  });
+
   it('sorts strings in place, as std::sort does', () => {
     const result = runCppTrace(`#include <iostream>
 #include <vector>

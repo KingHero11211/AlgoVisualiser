@@ -164,7 +164,7 @@ export interface CppTraceResult {
   runMs: number;
 }
 
-export function runCppTrace(code: string): CppTraceResult {
+export function runCppTrace(code: string, input = ''): CppTraceResult {
   const started = performance.now();
   const source = code.split('\n');
   let program: Program;
@@ -183,7 +183,7 @@ export function runCppTrace(code: string): CppTraceResult {
     throw error;
   }
 
-  const outcome = new Interpreter(program, source).run();
+  const outcome = new Interpreter(program, source, input).run();
   return { ...outcome, runMs: performance.now() - started };
 }
 
@@ -197,10 +197,17 @@ class Interpreter {
   private mutations = 0;
   private previous: Record<string, string> | null = null;
 
+  /** Values for `cin >>`, one whitespace-separated token per read. */
+  private readonly inputTokens: string[];
+  private inputIndex = 0;
+
   constructor(
     private readonly program: Program,
     private readonly source: string[],
-  ) {}
+    input: string,
+  ) {
+    this.inputTokens = input.split(/\s+/).filter((token) => token !== '');
+  }
 
   run(): { steps: TraceStep[]; error?: string; errorLine: number | null; limitReached: boolean } {
     let error: string | undefined;
@@ -608,8 +615,12 @@ class Interpreter {
         this.writeLValue(lvalue, this.increment(previous, expr.op === '++' ? 1 : -1, expr.line));
         return previous;
       }
-      case 'binary':
-        return this.binary(expr.op, this.evalExpr(expr.left, frame), this.evalExpr(expr.right, frame), expr.line);
+      case 'binary': {
+        const left = this.evalExpr(expr.left, frame);
+        // `cin >> x` reads into a variable, so the right side must not be evaluated first.
+        if (expr.op === '>>' && left.t === 'cin') return this.readInto(expr.right, frame, expr.line);
+        return this.binary(expr.op, left, this.evalExpr(expr.right, frame), expr.line);
+      }
       case 'assign': {
         const value = this.evalExpr(expr.value, frame);
         const lvalue = this.resolveLValue(expr.target, frame, expr.line);
@@ -677,9 +688,11 @@ class Interpreter {
     const definition = this.program.functions.get(name);
     if (!definition) {
       throw new CppRuntimeError(
-        this.program.prototypes.has(name)
-          ? `function '${name}' is declared but never defined`
-          : `'${name}' is not a known function in the code lab`,
+        name === 'getline'
+          ? 'getline is not supported: cin >> reads one word at a time'
+          : this.program.prototypes.has(name)
+            ? `function '${name}' is declared but never defined`
+            : `'${name}' is not a known function in the code lab`,
         expr.line,
       );
     }
@@ -922,7 +935,7 @@ class Interpreter {
       return left;
     }
     if (left.t === 'cin') {
-      throw new CppRuntimeError('reading input with cin is not supported in the code lab', line);
+      throw new CppRuntimeError('cin works with >> only, as in cin >> n;', line);
     }
     if (left.t === 'endl' || right.t === 'endl') {
       throw new CppRuntimeError('endl can only be sent to cout', line);
@@ -979,6 +992,49 @@ class Interpreter {
         return isDouble ? { t: 'double', v: a / b } : { t: 'int', v: Math.trunc(a / b) };
       default:
         throw new CppRuntimeError(`operator '${op}' is not supported`, line);
+    }
+  }
+
+  /** `cin >> x`: read the next input token into the variable on the right. */
+  private readInto(target: Expr, frame: Frame, line: number): Val {
+    const lvalue = this.resolveLValue(target, frame, line);
+    const token = this.inputTokens[this.inputIndex];
+    if (token === undefined) {
+      throw new CppRuntimeError(
+        'cin >> needs more input: add the values in the Input box under the editor',
+        line,
+      );
+    }
+    this.inputIndex += 1;
+    this.writeLValue(lvalue, this.parseInput(token, this.readLValue(lvalue), line));
+    this.mutations += 1;
+    return CIN;
+  }
+
+  private parseInput(token: string, target: Val, line: number): Val {
+    switch (target.t) {
+      case 'int': {
+        if (!/^[+-]?\d+$/.test(token)) {
+          throw new CppRuntimeError(`cin >> expected a whole number, but the input has "${token}"`, line);
+        }
+        return { t: 'int', v: Number(token) };
+      }
+      case 'double': {
+        if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(token)) {
+          throw new CppRuntimeError(`cin >> expected a number, but the input has "${token}"`, line);
+        }
+        return { t: 'double', v: Number(token) };
+      }
+      case 'char':
+        return { t: 'char', v: token[0] };
+      case 'bool':
+        if (token === '1' || token === 'true') return { t: 'bool', v: true };
+        if (token === '0' || token === 'false') return { t: 'bool', v: false };
+        throw new CppRuntimeError(`cin >> expected true or false, but the input has "${token}"`, line);
+      case 'string':
+        return { t: 'string', v: token };
+      default:
+        throw new CppRuntimeError('cin >> can fill an int, double, char, bool or string', line);
     }
   }
 
@@ -1107,6 +1163,8 @@ class Interpreter {
         return value.items.length > 0;
       case 'null':
         return false;
+      case 'cin':
+        throw new CppRuntimeError('cin >> n works as a statement; reading input in a condition is not supported', line);
       default:
         throw new CppRuntimeError('this value cannot be used as a condition', line);
     }
@@ -1180,7 +1238,7 @@ function requireArg(args: Val[], index: number, method: string, line: number): V
 function describeError(thrown: unknown): { message: string; line: number } | null {
   if (thrown instanceof CppRuntimeError) {
     if (thrown.kind === 'timeout') return { message: thrown.message, line: thrown.line };
-    return { message: `RuntimeError: ${thrown.message} (line ${thrown.line})`, line: thrown.line };
+    return { message: `RuntimeError: ${thrown.message}`, line: thrown.line };
   }
   if (thrown instanceof RangeError) {
     return { message: `RuntimeError: ${thrown.message}`, line: 1 };

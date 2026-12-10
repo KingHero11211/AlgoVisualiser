@@ -113,6 +113,31 @@
   resize: vertical;
 }
 
+/* ---------- input for cin ---------- */
+
+.lab-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-input {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lab-input:focus-visible {
+  outline: 2px solid var(--pink-text);
+  outline-offset: 1px;
+}
+
 /* ---------- status messages ---------- */
 
 .lab-error,
@@ -152,6 +177,78 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- bars for lists and vectors ---------- */
+
+.vector-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.vector-bars-figure {
+  margin: 0;
+  padding: 10px 12px 8px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.vector-bars-figure figcaption {
+  margin-bottom: 8px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.vector-bars-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 140px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.vector-bar-slot {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  flex: none;
+  justify-items: center;
+  height: 100%;
+  min-width: 26px;
+}
+
+.vector-bar {
+  align-self: end;
+  width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 6px 6px 0 0;
+  background: var(--sky);
+  transition:
+    height 0.18s ease,
+    background 0.18s ease;
+}
+
+.vector-bar.is-moved {
+  background: var(--pink);
+}
+
+.vector-bar.is-negative {
+  background: var(--violet);
+}
+
+.vector-bar-value {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vector-bar-index {
+  font-size: 10px;
   color: var(--muted);
 }
 

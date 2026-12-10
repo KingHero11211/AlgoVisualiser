@@ -13,6 +13,7 @@ import type { TraceStep } from '../tracer/types';
 import { useDocumentTitle } from '../useDocumentTitle';
 import { ThemeToggle } from '../ThemeToggle';
 import { MotionToggle } from '../visualizer/MotionToggle';
+import { VectorBars } from './VectorBars';
 import './codeLab.css';
 
 interface Example {
@@ -217,6 +218,7 @@ export default function CodeLabPage() {
   const [language, setLanguage] = useState<Language>('python');
   const [exampleId, setExampleId] = useState(PY_EXAMPLES[0].id);
   const [code, setCode] = useState(PY_EXAMPLES[0].code);
+  const [input, setInput] = useState('');
   const [steps, setSteps] = useState<TraceStep[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [errorLine, setErrorLine] = useState<number | null>(null);
@@ -281,7 +283,7 @@ export default function CodeLabPage() {
 
     if (language === 'cpp') {
       try {
-        const result = runCppTrace(code);
+        const result = runCppTrace(code, input);
         setSteps(result.steps);
         setError(result.error ?? null);
         setErrorLine(result.errorLine);
@@ -309,6 +311,7 @@ export default function CodeLabPage() {
   function loadExample(example: Example) {
     setExampleId(example.id);
     setCode(example.code);
+    setInput('');
     setSteps([]);
     setError(null);
     setErrorLine(null);
@@ -460,9 +463,23 @@ export default function CodeLabPage() {
               }}
             />
           </div>
+          {language === 'cpp' && (
+            <label className="lab-input-row">
+              <span className="lab-editor-label">Input</span>
+              <textarea
+                className="lab-input"
+                aria-label="Input for cin"
+                value={input}
+                spellCheck={false}
+                rows={2}
+                placeholder="Values for cin >>, separated by spaces or new lines"
+                onChange={(event) => setInput(event.target.value)}
+              />
+            </label>
+          )}
           <p className="lab-status">
             {language === 'cpp'
-              ? 'Ctrl+Enter runs the code. C++ runs in a small interpreter built into this page, so there is no compiler to download. It understands int, double, char, bool, string, arrays, vector, functions, if/else, for/while, cout, printf, and sort/reverse with v.begin() and v.end().'
+              ? 'Ctrl+Enter runs the code. C++ runs in a small interpreter built into this page, so there is no compiler to download. It understands int, double, char, bool, string, arrays, vector, functions, if/else, for/while, cout, cin, printf, and sort/reverse with v.begin() and v.end().'
               : 'Ctrl+Enter runs the code. Python runs in a Web Worker, so the page stays responsive even while a program is busy.'}
           </p>
         </section>
@@ -494,6 +511,10 @@ export default function CodeLabPage() {
             </p>
           ) : (
             <div className="lab-stage">
+              <VectorBars
+                variables={current?.variables ?? {}}
+                previous={player.index > 0 ? (steps[player.index - 1]?.variables ?? null) : null}
+              />
               <section className="lab-section">
                 <h3>Variables</h3>
                 <VariablesView rows={current?.state.rows ?? []} />
