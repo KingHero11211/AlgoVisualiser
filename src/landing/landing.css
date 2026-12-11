@@ -334,12 +334,179 @@
   background: #0b7a5a;
 }
 
-.landing footer {
+/* ---------- footer ---------- */
+
+.landing .site-footer {
+  padding: 48px 24px 40px;
+  border-top: 3px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.landing .footer-main,
+.landing .footer-feedback,
+.landing .footer-bottom {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 24px 56px;
+}
+
+.landing .footer-main {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 36px;
+  padding-bottom: 36px;
+}
+
+.landing .footer-brand .logo {
+  display: inline-flex;
+  margin-bottom: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.landing .footer-brand p {
+  max-width: 34ch;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.95rem;
+}
+
+.landing .footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.landing .footer-col h3 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.landing .footer-col a {
+  width: fit-content;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing .footer-col a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.landing .footer-feedback {
+  display: grid;
+  grid-template-columns: 0.9fr 1.4fr;
+  gap: 28px 36px;
+  padding: 26px;
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  background: var(--bg);
+  box-shadow: 6px 6px 0 var(--line);
+}
+
+.landing .feedback-intro h3 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.landing .feedback-intro p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.landing .feedback-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.landing .feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.landing .feedback-field span {
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.landing .feedback-wide,
+.landing .feedback-actions {
+  grid-column: 1 / -1;
+}
+
+.landing .feedback-field input,
+.landing .feedback-field select,
+.landing .feedback-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 1rem var(--body);
+}
+
+.landing .feedback-field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.landing .feedback-field input::placeholder,
+.landing .feedback-field textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.landing .feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.landing .feedback-actions a.btn {
+  padding: 11px 22px;
+  border-width: 3px;
+}
+
+.landing .feedback-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.landing .footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.landing .footer-bottom a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing .footer-bottom a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- simple pages (coming soon, 404) ---------- */
@@ -414,6 +581,40 @@
 
   .landing .bars {
     height: 220px;
+  }
+
+  .landing .footer-main,
+  .landing .footer-feedback {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .landing .site-footer {
+    padding: 36px 16px 32px;
+  }
+
+  .landing .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+
+  .landing .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .landing .footer-feedback {
+    padding: 20px 16px;
+    box-shadow: 4px 4px 0 var(--line);
+  }
+
+  .landing .feedback-form {
+    grid-template-columns: 1fr;
+  }
+
+  .landing .feedback-actions a.btn {
+    width: 100%;
+    text-align: center;
   }
 }
 

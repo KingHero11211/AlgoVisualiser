@@ -3,7 +3,8 @@
  *
  * The text is written by hand, not made by a model, so the same error always
  * gets the same words. A learner reads three things: the name, what it means
- * and one hint that shows the usual fix.
+ * and one hint that shows the usual fix. The hint has one version per
+ * language, because Python and C++ fix the same problem in different ways.
  */
 
 export type ErrorLanguage = 'python' | 'cpp';
@@ -29,7 +30,9 @@ type Category =
 
 interface HelpText {
   meaning: string;
+  /** Used for both languages unless `cppHint` gives a C++ version. */
   hint: string;
+  cppHint?: string;
 }
 
 export interface ErrorDetails {
@@ -41,8 +44,9 @@ export interface ErrorDetails {
 
 const HELP: Record<Category, HelpText> = {
   syntax: {
-    meaning: 'Python cannot read this line. Something is missing or in the wrong place, like a bracket, a quote or a colon.',
+    meaning: 'The code cannot be read. Something is missing or in the wrong place, like a bracket, a quote or a colon.',
     hint: 'Check this line and the line above it for missing or extra parentheses, quotes and colons.',
+    cppHint: 'Check this line and the line above it for a missing semicolon, brace or parenthesis.',
   },
   indentation: {
     meaning: 'The spaces at the start of this line do not match the block above it.',
@@ -63,6 +67,7 @@ const HELP: Record<Category, HelpText> = {
   index: {
     meaning: 'The code asked for a position that the list or array does not have.',
     hint: 'A list of 3 items has index 0, 1 and 2. Check len() and the limit of your loop.',
+    cppHint: 'A vector of 3 items has index 0, 1 and 2. Check .size() and the limit of your loop.',
   },
   key: {
     meaning: 'The code asked a dictionary for a key that it does not have.',
@@ -97,12 +102,13 @@ const HELP: Record<Category, HelpText> = {
     hint: 'Check that the loop variable changes, and that the loop condition can become false.',
   },
   input: {
-    meaning: 'The program asked cin for a value, but the Input box has no more values.',
+    meaning: 'The program asked for a value, but the Input box has no more values.',
     hint: 'Type the values in the Input box under the editor, separated by spaces or new lines.',
   },
   unsupported: {
     meaning: 'This C++ feature is not in the small interpreter that runs inside the page.',
-    hint: 'Use a simpler form instead, like an index loop in place of a range loop with &, or a plain array in place of nested templates.',
+    hint: 'Use a simpler form instead.',
+    cppHint: 'Use a simpler form instead, like an index loop in place of a range loop with &, or a plain array in place of nested templates.',
   },
   runtime: {
     meaning: 'The program stopped while it was running.',
@@ -185,6 +191,6 @@ export function describeError(
     name: language === 'cpp' ? CPP_NAMES[category] : (name ?? CPP_NAMES[category]),
     detail: stripName(name, message),
     meaning: text.meaning,
-    hint: text.hint,
+    hint: language === 'cpp' ? (text.cppHint ?? text.hint) : text.hint,
   };
 }

@@ -1,6 +1,7 @@
 import { useDocumentTitle } from '../useDocumentTitle';
 import { CategoryCards } from './CategoryCards';
 import { Hero } from './Hero';
+import { LandingFooter } from './LandingFooter';
 import { LandingNav } from './LandingNav';
 
 export function LandingPage() {
@@ -15,7 +16,7 @@ export function LandingPage() {
         <CategoryCards />
       </main>
 
-      <footer>Built as a final-year project. Eight topics, one trace player.</footer>
+      <LandingFooter />
     </div>
   );
 }

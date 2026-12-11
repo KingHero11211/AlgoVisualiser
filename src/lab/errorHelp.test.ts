@@ -15,7 +15,17 @@ describe('describeError', () => {
     const details = describeError('cpp', null, 'RuntimeError: index 9 is out of range (size 3)');
 
     expect(details.name).toBe('Index out of range');
-    expect(details.hint).toContain('len()');
+    expect(details.hint).toContain('.size()');
+    expect(details.hint).not.toContain('len()');
+  });
+
+  it('keeps a Python hint and a C++ hint apart for the same problem', () => {
+    const python = describeError('python', 'IndexError', 'IndexError: list index out of range');
+    const cpp = describeError('cpp', null, 'RuntimeError: index 9 is out of range (size 3)');
+
+    expect(python.meaning).toBe(cpp.meaning);
+    expect(python.hint).not.toBe(cpp.hint);
+    expect(cpp.hint).toContain('.size()');
   });
 
   it('explains a C++ syntax error', () => {
