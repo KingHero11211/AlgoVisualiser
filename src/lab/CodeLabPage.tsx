@@ -13,6 +13,7 @@ import type { TraceStep } from '../tracer/types';
 import { useDocumentTitle } from '../useDocumentTitle';
 import { ThemeToggle } from '../ThemeToggle';
 import { MotionToggle } from '../visualizer/MotionToggle';
+import { ErrorCard } from './ErrorCard';
 import { VectorBars } from './VectorBars';
 import './codeLab.css';
 
@@ -221,6 +222,7 @@ export default function CodeLabPage() {
   const [input, setInput] = useState('');
   const [steps, setSteps] = useState<TraceStep[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [errorType, setErrorType] = useState<string | null>(null);
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [limitReached, setLimitReached] = useState(false);
   const [hasRun, setHasRun] = useState(false);
@@ -276,6 +278,7 @@ export default function CodeLabPage() {
     if (language === 'python' && pyStatus === 'failed') return;
     setRunning(true);
     setError(null);
+    setErrorType(null);
     setErrorLine(null);
     setLimitReached(false);
     setRunMs(null);
@@ -286,6 +289,7 @@ export default function CodeLabPage() {
         const result = runCppTrace(code, input);
         setSteps(result.steps);
         setError(result.error ?? null);
+        setErrorType(null);
         setErrorLine(result.errorLine);
         setLimitReached(result.limitReached);
         setRunMs(result.runMs);
@@ -301,7 +305,8 @@ export default function CodeLabPage() {
     const nextSteps = normalizeTrace(trace.events, code.split('\n'));
     setSteps(nextSteps);
     setError(trace.error ?? null);
-    setErrorLine(null);
+    setErrorType(trace.errorType ?? null);
+    setErrorLine(trace.errorLine ?? null);
     setLimitReached(trace.limitReached);
     setRunMs(trace.timings.runMs);
     setHasRun(true);
@@ -314,6 +319,7 @@ export default function CodeLabPage() {
     setInput('');
     setSteps([]);
     setError(null);
+    setErrorType(null);
     setErrorLine(null);
     setLimitReached(false);
     setRunMs(null);
@@ -490,9 +496,7 @@ export default function CodeLabPage() {
           </p>
         )}
         {error && (
-          <p className="lab-error" role="alert">
-            {errorLine === null ? error : `Line ${errorLine}: ${error}`}
-          </p>
+          <ErrorCard language={language} name={errorType} message={error} line={errorLine} />
         )}
         {limitReached && (
           <p className="lab-notice">
