@@ -1,23 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { makeTitle, type FeedbackKind } from './feedbackTitle';
 
 const REPO = 'https://github.com/KingHero11211/AlgoVisualiser';
 const NEW_ISSUE = `${REPO}/issues/new`;
-
-type FeedbackKind = 'Feature idea' | 'Review';
-
-const TITLE_LENGTH = 48;
-
-/** Short title so each issue is easy to tell apart in the GitHub list. */
-function makeTitle(kind: FeedbackKind, text: string, name: string) {
-  const label = kind === 'Review' ? 'Review' : 'Idea';
-  const words = text.trim().replace(/\s+/g, ' ');
-  const cut = words.slice(0, TITLE_LENGTH).replace(/\s+\S*$/, '');
-  const snippet = words.length > TITLE_LENGTH ? `${cut || words.slice(0, TITLE_LENGTH)}…` : words;
-  const who = name.trim();
-  if (!snippet) return `${label} from the site`;
-  return who ? `${label}: ${snippet} (${who})` : `${label}: ${snippet}`;
-}
 
 /**
  * Site footer. The feedback form has no server behind it, so it builds a
