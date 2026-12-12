@@ -55,6 +55,7 @@ const HELP: Record<Category, HelpText> = {
   name: {
     meaning: 'The code uses a name that does not exist at this point in the run.',
     hint: 'Check the spelling, and create the variable before this line runs. A variable made inside a function stays in that function.',
+    cppHint: 'Check the spelling and the scope. Declare the variable before this line, and remember that one made inside a function stays there.',
   },
   unbound: {
     meaning: 'A function uses a variable before it gives that variable a value in this call.',
@@ -63,6 +64,7 @@ const HELP: Record<Category, HelpText> = {
   type: {
     meaning: 'An operation got a value of the wrong kind, like adding a number to a string or calling a function with too few arguments.',
     hint: 'Check the kind of value on each side. Convert it with int(), float() or str() when needed.',
+    cppHint: 'Check the type on each side. int and double give different answers, and a string needs to_string() or a char.',
   },
   index: {
     meaning: 'The code asked for a position that the list or array does not have.',
@@ -86,8 +88,9 @@ const HELP: Record<Category, HelpText> = {
     hint: 'Check the spelling after the dot. None has no attributes, so also check that the value is not None.',
   },
   recursion: {
-    meaning: 'A function calls itself again and again and never stops. Python stops it to save memory.',
+    meaning: 'A function calls itself again and again and never stops, so the calls fill the memory.',
     hint: 'Every recursive function needs a stop case. Check that the stop case can be reached and that each call gets closer to it.',
+    cppHint: 'Every recursive function needs a base case. Check that the base case comes first and that each call gets closer to it.',
   },
   import: {
     meaning: 'Python cannot find the module you asked for.',
@@ -142,15 +145,15 @@ const PYTHON_NAMES: Record<string, Category> = {
 const CPP_NAMES: Record<Category, string> = {
   syntax: 'Syntax error',
   indentation: 'Syntax error',
-  name: 'Runtime error',
-  unbound: 'Runtime error',
-  type: 'Runtime error',
+  name: 'Undeclared name',
+  unbound: 'Undeclared name',
+  type: 'Type mismatch',
   index: 'Index out of range',
   key: 'Runtime error',
   divide: 'Division by zero',
   value: 'Runtime error',
   attribute: 'Runtime error',
-  recursion: 'Runtime error',
+  recursion: 'Stack overflow',
   import: 'Runtime error',
   overflow: 'Runtime error',
   timeout: 'Infinite loop',
@@ -167,6 +170,17 @@ function cppCategory(message: string): Category {
   if (/division by zero|modulo by zero/i.test(message)) return 'divide';
   if (/Execution stopped after/i.test(message)) return 'timeout';
   if (/is not supported/i.test(message)) return 'unsupported';
+  if (/was not declared in this scope|is not a known function|declared but never defined/i.test(message)) {
+    return 'name';
+  }
+  if (/stack overflow|recursion is too deep/i.test(message)) return 'recursion';
+  if (
+    /is not a number|is not a vector|not an array or vector|only a string or a char|cannot convert|missing argument|needs (a|one|two) numbers?|needs a value/i.test(
+      message,
+    )
+  ) {
+    return 'type';
+  }
   return 'runtime';
 }
 

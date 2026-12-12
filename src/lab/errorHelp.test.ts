@@ -28,6 +28,32 @@ describe('describeError', () => {
     expect(cpp.hint).toContain('.size()');
   });
 
+  it('names a C++ undeclared variable', () => {
+    const details = describeError('cpp', null, "RuntimeError: 'y' was not declared in this scope");
+
+    expect(details.name).toBe('Undeclared name');
+    expect(details.detail).toBe("'y' was not declared in this scope");
+    expect(details.meaning).toContain('name');
+    expect(details.hint).toContain('scope');
+    expect(details.hint).not.toContain('len()');
+  });
+
+  it('names a C++ type problem', () => {
+    const details = describeError('cpp', null, 'RuntimeError: this value is not a number');
+
+    expect(details.name).toBe('Type mismatch');
+    expect(details.meaning).toContain('wrong kind');
+    expect(details.hint).toContain('double');
+  });
+
+  it('names a C++ stack overflow', () => {
+    const details = describeError('cpp', null, 'RuntimeError: stack overflow: the recursion is too deep');
+
+    expect(details.name).toBe('Stack overflow');
+    expect(details.meaning).toContain('itself');
+    expect(details.hint).toContain('base case');
+  });
+
   it('explains a C++ syntax error', () => {
     expect(describeError('cpp', null, "Syntax error: expected ';'").name).toBe('Syntax error');
   });
