@@ -54,6 +54,61 @@ describe('describeError', () => {
     expect(details.hint).toContain('base case');
   });
 
+  it('names a bad array or vector size', () => {
+    const details = describeError('cpp', null, "RuntimeError: array 'grid' needs a positive size");
+
+    expect(details.name).toBe('Bad size');
+    expect(details.meaning).toContain('size');
+    expect(details.hint).toContain('1 or more');
+  });
+
+  it('names a method call on an empty vector', () => {
+    const details = describeError('cpp', null, 'RuntimeError: pop_back() on an empty vector');
+
+    expect(details.name).toBe('Empty vector');
+    expect(details.hint).toContain('pop_back()');
+  });
+
+  it('names a bad declaration', () => {
+    const details = describeError(
+      'cpp',
+      null,
+      'RuntimeError: a braced list is only valid in a declaration',
+    );
+
+    expect(details.name).toBe('Bad declaration');
+    expect(details.hint).toContain('braced list');
+  });
+
+  it('calls a missing reference name undeclared', () => {
+    const details = describeError('cpp', null, "RuntimeError: reference 'r' needs an existing variable");
+
+    expect(details.name).toBe('Undeclared name');
+    expect(details.hint).toContain('scope');
+  });
+
+  it('names an unsupported C++ method', () => {
+    const details = describeError(
+      'cpp',
+      null,
+      "RuntimeError: vector has no 'erase' method in the code lab",
+    );
+
+    expect(details.name).toBe('Not supported here');
+    expect(details.hint).toContain('simpler form');
+  });
+
+  it('names a bad cin value', () => {
+    const details = describeError(
+      'cpp',
+      null,
+      'RuntimeError: cin >> expected a whole number, but the input has "five"',
+    );
+
+    expect(details.name).toBe('Bad value');
+    expect(details.hint).toContain('whole number');
+  });
+
   it('explains a C++ syntax error', () => {
     expect(describeError('cpp', null, "Syntax error: expected ';'").name).toBe('Syntax error');
   });

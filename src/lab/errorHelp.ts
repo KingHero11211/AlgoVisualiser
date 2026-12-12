@@ -25,6 +25,9 @@ type Category =
   | 'overflow'
   | 'timeout'
   | 'input'
+  | 'size'
+  | 'empty'
+  | 'declaration'
   | 'unsupported'
   | 'runtime';
 
@@ -82,6 +85,19 @@ const HELP: Record<Category, HelpText> = {
   value: {
     meaning: 'A function got the right kind of value but a value it cannot use, like int("abc").',
     hint: 'Check the value you pass, and check the input before you convert it.',
+    cppHint: 'Check the value. cin >> int needs a whole number, and stoi needs digits.',
+  },
+  size: {
+    meaning: 'A size in the code cannot be used. It must be a whole number in the allowed range.',
+    hint: 'Use 1 or more for an array and 0 or more for a vector. Pick a smaller size if the lab says it is too large.',
+  },
+  empty: {
+    meaning: 'The vector has no items, so there is nothing to read or remove.',
+    hint: 'Check .empty() or .size() before you call pop_back(), front() or back().',
+  },
+  declaration: {
+    meaning: 'This declaration is written in a form the code lab cannot run.',
+    hint: 'Write the values as a braced list, like vector<int> v = {1, 2, 3};, and keep a braced list inside a declaration.',
   },
   attribute: {
     meaning: 'The code asks an object for something that it does not have.',
@@ -151,7 +167,10 @@ const CPP_NAMES: Record<Category, string> = {
   index: 'Index out of range',
   key: 'Runtime error',
   divide: 'Division by zero',
-  value: 'Runtime error',
+  value: 'Bad value',
+  size: 'Bad size',
+  empty: 'Empty vector',
+  declaration: 'Bad declaration',
   attribute: 'Runtime error',
   recursion: 'Stack overflow',
   import: 'Runtime error',
@@ -165,17 +184,35 @@ const CPP_NAMES: Record<Category, string> = {
 /** The C++ interpreter has no error classes, so its message picks the help text. */
 function cppCategory(message: string): Category {
   if (/^Syntax error:/i.test(message)) return 'syntax';
-  if (/out of range/i.test(message)) return 'index';
+  if (/out of range|starts outside the string/i.test(message)) return 'index';
   if (/needs more input/i.test(message)) return 'input';
   if (/division by zero|modulo by zero/i.test(message)) return 'divide';
   if (/Execution stopped after/i.test(message)) return 'timeout';
-  if (/is not supported/i.test(message)) return 'unsupported';
-  if (/was not declared in this scope|is not a known function|declared but never defined/i.test(message)) {
+  if (
+    /is not supported|is not a method the code lab supports|has no '.*' method in the code lab|is not available here|only a whole vector|different vectors/i.test(
+      message,
+    )
+  ) {
+    return 'unsupported';
+  }
+  if (
+    /was not declared in this scope|is not a known function|declared but never defined|needs an existing variable/i.test(
+      message,
+    )
+  ) {
     return 'name';
   }
   if (/stack overflow|recursion is too deep/i.test(message)) return 'recursion';
+  if (/size cannot be negative|needs a positive size|needs a non-negative size|is too large to trace/i.test(message)) {
+    return 'size';
+  }
+  if (/on an empty vector/i.test(message)) return 'empty';
+  if (/braced list|constructor arguments are only valid|needs an initial value with auto/i.test(message)) {
+    return 'declaration';
+  }
+  if (/cin >> expected/i.test(message)) return 'value';
   if (
-    /is not a number|is not a vector|not an array or vector|only a string or a char|cannot convert|missing argument|needs (a|one|two) numbers?|needs a value/i.test(
+    /is not a number|is not a vector|not an array or vector|only a string or a char|cannot convert|missing argument|needs (a|one|two) numbers?|needs a value|needs a string|needs a format string|takes \d+ argument|needs exactly two values|needs (two )?iterators|needs an argument|cannot use '.*' on (cout|a string)|cin works with >> only|endl can only|can only order numbers|cannot be used as a condition|cannot be assigned to|index assignment needs/i.test(
       message,
     )
   ) {
